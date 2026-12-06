@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7SEEN Restreamer</title>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#111522;--line:#252c40;--text:#eef1fa;--muted:#929bb2;--accent:#6d7cff;--good:#2ecc91}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0,#1b2141 0,transparent 40%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+main{max-width:1050px;margin:38px auto;padding:0 18px}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.brand{font-size:23px;font-weight:900;letter-spacing:.4px}.brand b{color:#8792ff}.tag{font-size:12px;color:#aeb7d0;border:1px solid var(--line);padding:8px 12px;border-radius:30px}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.card{background:linear-gradient(145deg,#151a2a,#0f1320);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 60px #0004}
+h2{font-size:17px;margin:0 0 18px}.field{margin:14px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
+input,select{width:100%;background:#090d18;border:1px solid #2a3147;color:var(--text);padding:13px 14px;border-radius:10px;outline:none}
+input:focus,select:focus{border-color:var(--accent)}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;border-radius:10px;padding:13px 17px;font-weight:800;cursor:pointer}.primary{background:linear-gradient(110deg,#6677ff,#8b5cf6);color:white}.danger{background:#39202a;color:#ff9cae}.ghost{background:#20283b;color:#dce2f6}.actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.status{display:flex;align-items:center;gap:10px;padding:14px;background:#0a101b;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:13px}.dot{width:9px;height:9px;border-radius:50%;background:#7d879e}.dot.on{background:var(--good);box-shadow:0 0 12px #2ecc91}
+.hint{font-size:12px;color:var(--muted);line-height:1.8;margin-top:12px}.log{white-space:pre-wrap;direction:ltr;text-align:left;background:#080b12;border:1px solid var(--line);padding:12px;border-radius:10px;max-height:240px;overflow:auto;font:11px monospace;color:#b5c0d8}
+#msg{margin-top:14px;color:#aebaff;font-size:13px;min-height:20px}.token{margin-bottom:15px}.wide{grid-column:1/-1}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.head{align-items:flex-start;gap:12px;flex-direction:column}.row{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header class="head"><div class="brand">7SEEN <b>RESTREAMER</b></div><div class="tag">WATERMARK ENGINE · BETA</div></header>
+<div class="grid">
+<section class="card">
+<h2>إعداد البث والعلامة المائية</h2>
+<div class="field token"><label>رمز الإدارة (إذا تم ضبط ADMIN_TOKEN)</label><input id="token" type="password" placeholder="ADMIN_TOKEN"></div>
+<div class="field"><label>رابط المصدر (HLS / DASH / HTTP / RTMP / RTSP / SRT / UDP)</label><input id="source" placeholder="https://example.com/live.m3u8"></div>
+<div class="field"><label>وجهة البث (RTMP / SRT / UDP)</label><input id="destination" placeholder="rtmp://server/app/stream-key"></div>
+<details style="margin:16px 0;padding:14px;background:#0a0e19;border:1px solid #252c40;border-radius:12px">
+<summary style="cursor:pointer;color:#c5ccdf;font-size:13px;font-weight:700">إعدادات الوصول للمصدر — User-Agent / Referer / Origin / Headers</summary>
+<div class="field"><label>User-Agent</label><input id="user_agent" placeholder="Mozilla/5.0 ..."></div>
+<div class="field"><label>Referer</label><input id="referer" placeholder="https://website.example/"></div>
+<div class="field"><label>Origin</label><input id="origin" placeholder="https://website.example"></div>
+<div class="field"><label>Headers إضافية — كل سطر بصيغة Name: Value</label><textarea id="custom_headers" rows="4" placeholder="Authorization: Bearer TOKEN&#10;Cookie: session=...&#10;X-Custom-Header: value" style="width:100%;background:#090d18;border:1px solid #2a3147;color:var(--text);padding:13px 14px;border-radius:10px;resize:vertical"></textarea></div>
+<p class="hint">تُرسل هذه الترويسات مع طلبات HTTP(S)، بما فيها HLS وDASH. لا تضع مفاتيح أو Cookies في GitHub.</p>
+</details>
+<div class="field"><label>رفع الشعار PNG شفاف</label><input id="logo" type="file" accept=".png,.webp,.jpg,.jpeg"></div>
+<div class="row">
+<div class="field"><label>مكان الشعار</label><select id="position"><option value="br">أسفل اليمين</option><option value="bl">أسفل اليسار</option><option value="tr">أعلى اليمين</option><option value="tl">أعلى اليسار</option><option value="center">الوسط</option></select></div>
+<div class="field"><label>عرض الشعار بالبكسل</label><input id="width" type="number" min="32" max="1000" value="160"></div>
+</div>
+<div class="row">
+<div class="field"><label>الشفافية (0.05 - 1)</label><input id="opacity" type="number" min=".05" max="1" step=".05" value=".85"></div>
+<div class="field"><label>الهامش بالبكسل</label><input id="margin" type="number" min="0" max="500" value="24"></div>
+</div>
+<div class="actions"><button class="primary" onclick="start()">تشغيل البث</button><button class="danger" onclick="stop()">إيقاف البث</button><button class="ghost" onclick="refresh()">تحديث الحالة</button></div>
+<div id="msg"></div>
+<p class="hint">يتطلب وضع العلامة المائية إعادة ترميز الفيديو باستخدام CPU. اختر شعاراً شفافاً وبأبعاد مناسبة. لا تضع مفتاح البث في مكان عام.</p>
+</section>
+<aside class="card">
+<h2>حالة المحرك</h2><div class="status"><span id="dot" class="dot"></span><span id="state">جارٍ التحقق...</span></div>
+<div class="field" style="margin-top:22px"><label>سجل FFmpeg</label><pre class="log" id="logs">لا توجد سجلات بعد.</pre></div>
+<button class="ghost" onclick="getLogs()">تحديث السجلات</button>
+<p class="hint">الإعدادات والملفات تُحفظ داخل Volume عند ربطه بالمسار <b>/data</b>.</p>
+</aside>
+</div>
+<p class="hint">7SEEN Restreamer — واجهة إدارة خفيفة لمعالجة البث بعلامة مائية.</p>
+</main>
+<script>
+const token=()=>document.getElementById('token').value;
+const headers=()=>({'X-Admin-Token':token()});
+function msg(t){document.getElementById('msg').textContent=t}
+async function upload(){
+ const f=document.getElementById('logo').files[0]; if(!f)return;
+ const d=new FormData();d.append('file',f);
+ const r=await fetch('/api/logo',{method:'POST',headers:headers(),body:d});
+ const j=await r.json();if(!r.ok)throw Error(j.detail||'فشل رفع الشعار');return j;
+}
+async function start(){
+ try{
+  if(document.getElementById('logo').files.length) await upload();
+  const d=new FormData();
+  ['source','destination','position','width','opacity','margin','user_agent','referer','origin','custom_headers'].forEach(k=>d.append(k,document.getElementById(k).value));
+  const r=await fetch('/api/start',{method:'POST',headers:headers(),body:d});
+  const j=await r.json();if(!r.ok)throw Error(j.detail||'فشل التشغيل');
+  msg(j.message);refresh();
+ }catch(e){msg(e.message)}
+}
+async function stop(){try{let r=await fetch('/api/stop',{method:'POST',headers:headers()});let j=await r.json();if(!r.ok)throw Error(j.detail);msg(j.message);refresh()}catch(e){msg(e.message)}}
+async function refresh(){try{let r=await fetch('/api/status',{headers:headers()});let j=await r.json();if(!r.ok)throw Error(j.detail);document.getElementById('state').textContent=j.running?'البث يعمل — PID '+j.pid:'متوقف — '+j.message;document.getElementById('dot').className='dot'+(j.running?' on':'')}catch(e){document.getElementById('state').textContent=e.message}}
+async function getLogs(){try{let r=await fetch('/api/logs',{headers:headers()});let j=await r.json();if(!r.ok)throw Error(j.detail);document.getElementById('logs').textContent=j.log||'لا توجد سجلات';}catch(e){msg(e.message)}}
+refresh();setInterval(refresh,10000);
+</script></body></html>
